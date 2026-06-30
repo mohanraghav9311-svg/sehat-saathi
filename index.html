@@ -1,0 +1,463 @@
+<!-- Sehat Saathi — rural telehealth prototype -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sehat Saathi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --sand:#FBF7F0; --surface:#FFFFFF; --line:#ECE4D7;
+    --primary:#0E7C66; --primary-dk:#0A5C4C; --primary-soft:#E2F0EC;
+    --marigold:#E8A23D; --marigold-soft:#FBEEDA;
+    --urgent:#D64545; --urgent-soft:#FBE5E5;
+    --ink:#1C2B27; --muted:#5E726C;
+    --shadow:0 8px 30px rgba(20,43,39,.10);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0}
+  body{
+    font-family:'Inter',system-ui,sans-serif; color:var(--ink);
+    background:linear-gradient(160deg,#0A5C4C,#0E7C66 55%,#11604f);
+    min-height:100vh; display:flex; align-items:center; justify-content:center;
+    padding:24px 12px;
+  }
+  /* phone frame */
+  .phone{
+    width:100%; max-width:392px; height:812px; max-height:92vh;
+    background:var(--sand); border-radius:34px; overflow:hidden;
+    box-shadow:0 30px 80px rgba(0,0,0,.45); position:relative;
+    display:flex; flex-direction:column;
+  }
+  /* top bar */
+  .topbar{
+    background:var(--primary); color:#fff; padding:14px 18px 16px;
+    display:flex; align-items:center; justify-content:space-between; flex-shrink:0;
+  }
+  .brand{display:flex; align-items:center; gap:9px}
+  .brand .mark{
+    width:34px; height:34px; border-radius:10px; background:#fff;
+    display:grid; place-items:center; color:var(--primary); font-weight:700;
+  }
+  .brand b{font-family:'Poppins'; font-size:16px; font-weight:600; letter-spacing:.2px}
+  .brand small{display:block; font-size:10px; opacity:.8; font-weight:400; margin-top:-2px}
+  .top-actions{display:flex; align-items:center; gap:8px}
+  .lang{
+    background:rgba(255,255,255,.16); border:0; color:#fff; font-family:'Inter';
+    font-size:12px; font-weight:600; padding:6px 10px; border-radius:20px; cursor:pointer;
+  }
+  /* connectivity bar (signature) */
+  .conn{
+    flex-shrink:0; display:flex; align-items:center; gap:10px;
+    padding:9px 18px; font-size:12px; font-weight:500; cursor:pointer; user-select:none;
+    transition:background .3s,color .3s;
+  }
+  .conn .bars{display:flex; align-items:flex-end; gap:2px; height:14px}
+  .conn .bars i{width:3px; background:currentColor; border-radius:1px; opacity:.25}
+  .conn .bars i:nth-child(1){height:5px} .conn .bars i:nth-child(2){height:8px}
+  .conn .bars i:nth-child(3){height:11px} .conn .bars i:nth-child(4){height:14px}
+  .conn.good{background:var(--primary-soft); color:var(--primary-dk)}
+  .conn.good .bars i{opacity:1}
+  .conn.weak{background:var(--marigold-soft); color:#9a6a16}
+  .conn.weak .bars i:nth-child(1),.conn.weak .bars i:nth-child(2){opacity:1}
+  .conn.off{background:var(--urgent-soft); color:var(--urgent)}
+  .conn .mode{margin-left:auto; font-weight:600; opacity:.85}
+  /* screens */
+  .screen{flex:1; overflow-y:auto; padding:16px 16px 90px; display:none}
+  .screen.active{display:block}
+  .screen::-webkit-scrollbar{width:0}
+  h2.title{font-family:'Poppins'; font-size:20px; margin:4px 2px 14px; font-weight:600}
+  .sub{color:var(--muted); font-size:13px; margin:-8px 2px 16px}
+  /* cards */
+  .card{background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:16px; box-shadow:var(--shadow)}
+  .card+.card{margin-top:12px}
+  /* home */
+  .hero-greet{font-family:'Poppins'; font-size:22px; font-weight:600; margin:6px 2px 2px}
+  .hero-sub{color:var(--muted); font-size:13px; margin:0 2px 16px}
+  .sos{
+    width:100%; border:0; cursor:pointer; border-radius:18px; padding:18px;
+    background:linear-gradient(135deg,#E25656,#C23B3B); color:#fff; text-align:left;
+    display:flex; align-items:center; gap:14px; box-shadow:0 10px 24px rgba(214,69,69,.35);
+  }
+  .sos .ic{font-size:26px}
+  .sos b{font-family:'Poppins'; font-size:17px; display:block}
+  .sos span{font-size:12px; opacity:.92}
+  .grid{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:14px}
+  .tile{
+    background:var(--surface); border:1px solid var(--line); border-radius:18px;
+    padding:16px 14px; cursor:pointer; text-align:left; box-shadow:var(--shadow);
+    transition:transform .12s; font-family:inherit;
+  }
+  .tile:active{transform:scale(.97)}
+  .tile .ic{width:42px; height:42px; border-radius:12px; display:grid; place-items:center; font-size:22px; margin-bottom:10px}
+  .tile b{font-family:'Poppins'; font-size:14px; font-weight:600; display:block}
+  .tile span{font-size:11px; color:var(--muted)}
+  .ic.green{background:var(--primary-soft)} .ic.gold{background:var(--marigold-soft)}
+  .section-h{font-family:'Poppins'; font-size:14px; font-weight:600; margin:22px 2px 10px; display:flex; justify-content:space-between; align-items:center}
+  .section-h small{color:var(--primary); font-weight:600; font-size:12px}
+  /* update rows (SMS / WhatsApp) */
+  .upd{display:flex; gap:12px; align-items:flex-start; padding:12px 0; border-bottom:1px solid var(--line)}
+  .upd:last-child{border-bottom:0; padding-bottom:0}
+  .upd .badge{width:34px; height:34px; border-radius:10px; display:grid; place-items:center; font-size:16px; flex-shrink:0}
+  .badge.wa{background:#E3F5E9; color:#1faa52} .badge.sms{background:#E7EFFb; color:#3b6fc2}
+  .upd .t{font-size:13px; font-weight:600} .upd .d{font-size:12px; color:var(--muted); margin-top:2px}
+  .upd .time{margin-left:auto; font-size:10px; color:var(--muted); white-space:nowrap}
+  /* doctors */
+  .doc{display:flex; align-items:center; gap:13px}
+  .doc .av{width:48px; height:48px; border-radius:14px; background:var(--primary-soft); display:grid; place-items:center; font-family:'Poppins'; font-weight:600; color:var(--primary-dk); font-size:17px}
+  .doc .info b{font-family:'Poppins'; font-size:14px; display:block; font-weight:600}
+  .doc .info span{font-size:12px; color:var(--muted)}
+  .doc .dot{width:7px; height:7px; border-radius:50%; background:#27ae60; display:inline-block; margin-right:4px}
+  .call-row{display:flex; gap:8px; margin-top:12px}
+  .btn{flex:1; border:0; cursor:pointer; border-radius:12px; padding:11px; font-family:'Inter'; font-weight:600; font-size:13px; display:flex; align-items:center; justify-content:center; gap:6px}
+  .btn.video{background:var(--primary); color:#fff}
+  .btn.video:disabled{background:#cdd6d3; color:#8a9794; cursor:not-allowed}
+  .btn.voice{background:var(--marigold-soft); color:#9a6a16}
+  .btn.full{width:100%; background:var(--primary); color:#fff; margin-top:4px}
+  .hint{font-size:11px; color:var(--marigold); margin-top:8px; display:flex; gap:6px; align-items:center}
+  /* symptom checker */
+  .chips{display:flex; flex-wrap:wrap; gap:8px; margin:4px 0 12px}
+  .chip{border:1px solid var(--line); background:#fff; border-radius:20px; padding:8px 13px; font-size:12px; cursor:pointer; font-family:'Inter'; color:var(--ink)}
+  .chip.on{background:var(--primary); color:#fff; border-color:var(--primary)}
+  textarea,input.txt{width:100%; border:1px solid var(--line); border-radius:12px; padding:11px; font-family:'Inter'; font-size:13px; resize:none; background:#fff; color:var(--ink)}
+  textarea:focus,input.txt:focus{outline:2px solid var(--primary-soft); border-color:var(--primary)}
+  .result{margin-top:14px}
+  .urg{display:inline-flex; align-items:center; gap:7px; padding:7px 12px; border-radius:20px; font-size:12px; font-weight:600; margin-bottom:10px}
+  .urg.low{background:var(--primary-soft); color:var(--primary-dk)}
+  .urg.medium{background:var(--marigold-soft); color:#9a6a16}
+  .urg.emergency{background:var(--urgent-soft); color:var(--urgent)}
+  .result ul{margin:8px 0 0; padding-left:18px; font-size:13px} .result li{margin-bottom:5px}
+  .disclaimer{font-size:11px; color:var(--muted); margin-top:12px; line-height:1.5; background:#f4efe6; padding:10px 12px; border-radius:10px}
+  /* assistant chat */
+  .chat{display:flex; flex-direction:column; height:100%}
+  .msgs{flex:1; overflow-y:auto; padding:4px 2px 12px; display:flex; flex-direction:column; gap:10px}
+  .msgs::-webkit-scrollbar{width:0}
+  .bub{max-width:84%; padding:11px 14px; border-radius:16px; font-size:13px; line-height:1.5; white-space:pre-wrap}
+  .bub.me{align-self:flex-end; background:var(--primary); color:#fff; border-bottom-right-radius:5px}
+  .bub.ai{align-self:flex-start; background:#fff; border:1px solid var(--line); border-bottom-left-radius:5px; box-shadow:var(--shadow)}
+  .suggest{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px}
+  .suggest button{border:1px solid var(--line); background:#fff; color:var(--primary-dk); border-radius:20px; padding:7px 12px; font-size:11px; cursor:pointer; font-family:'Inter'}
+  .composer{display:flex; gap:8px; padding-top:8px}
+  .composer input{flex:1}
+  .send{width:44px; height:44px; flex-shrink:0; border:0; border-radius:12px; background:var(--primary); color:#fff; font-size:18px; cursor:pointer}
+  .send:disabled{opacity:.5}
+  .typing{display:inline-flex; gap:4px} .typing i{width:6px; height:6px; border-radius:50%; background:var(--muted); animation:bl 1s infinite}
+  .typing i:nth-child(2){animation-delay:.2s} .typing i:nth-child(3){animation-delay:.4s}
+  @keyframes bl{0%,60%,100%{opacity:.3} 30%{opacity:1}}
+  /* learn */
+  .vid{display:flex; gap:13px; align-items:center; cursor:pointer}
+  .vid .thumb{width:74px; height:54px; border-radius:12px; flex-shrink:0; display:grid; place-items:center; color:#fff; font-size:20px; position:relative}
+  .vid .thumb .play{position:absolute; width:26px; height:26px; border-radius:50%; background:rgba(255,255,255,.92); color:var(--ink); display:grid; place-items:center; font-size:11px}
+  .vid b{font-family:'Poppins'; font-size:13.5px; font-weight:600; display:block}
+  .vid span{font-size:11px; color:var(--muted)}
+  /* bottom nav */
+  .nav{
+    position:absolute; bottom:0; left:0; right:0; background:#fff; border-top:1px solid var(--line);
+    display:flex; padding:8px 6px calc(8px + env(safe-area-inset-bottom)); justify-content:space-around;
+  }
+  .nav button{border:0; background:none; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:3px; font-family:'Inter'; color:var(--muted); font-size:10px; font-weight:500; padding:4px 8px; border-radius:10px; flex:1}
+  .nav button .ni{font-size:20px}
+  .nav button.on{color:var(--primary)}
+  .toast{position:absolute; left:16px; right:16px; bottom:78px; background:var(--ink); color:#fff; padding:13px 16px; border-radius:12px; font-size:13px; text-align:center; opacity:0; transform:translateY(8px); transition:.25s; pointer-events:none; z-index:5}
+  .toast.show{opacity:1; transform:translateY(0)}
+  .spin{display:inline-block; width:14px; height:14px; border:2px solid rgba(255,255,255,.4); border-top-color:#fff; border-radius:50%; animation:sp .7s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  @media(prefers-reduced-motion:reduce){*{animation:none!important; transition:none!important}}
+</style>
+
+<div class="phone">
+  <!-- TOP -->
+  <div class="topbar">
+    <div class="brand">
+      <div class="mark">✚</div>
+      <div><b>Sehat Saathi</b><small data-i="tagline">Health, wherever you are</small></div>
+    </div>
+    <div class="top-actions">
+      <button class="lang" id="langBtn" onclick="toggleLang()">हिंदी</button>
+    </div>
+  </div>
+
+  <!-- CONNECTIVITY (signature) -->
+  <div class="conn good" id="conn" onclick="cycleNet()" title="Tap to simulate network change">
+    <span class="bars"><i></i><i></i><i></i><i></i></span>
+    <span id="connText" data-i="net_good">Good signal</span>
+    <span class="mode" id="connMode">Video ready</span>
+  </div>
+
+  <!-- HOME -->
+  <section class="screen active" id="home">
+    <div class="hero-greet" data-i="greet">Namaste 🙏</div>
+    <p class="hero-sub" data-i="greet_sub">How can we help your health today?</p>
+
+    <button class="sos" onclick="toast(t('sos_toast'))">
+      <span class="ic">🚑</span>
+      <span><b data-i="sos">Emergency Help</b><span data-i="sos_sub">Connect to nearest doctor or ambulance now</span></span>
+    </button>
+
+    <div class="grid">
+      <button class="tile" onclick="go('consult')"><div class="ic green">🩺</div><b data-i="t_consult">Talk to Doctor</b><span data-i="t_consult_s">Video or voice call</span></button>
+      <button class="tile" onclick="go('predict')"><div class="ic gold">🔬</div><b data-i="t_predict">Check Symptoms</b><span data-i="t_predict_s">AI early check</span></button>
+      <button class="tile" onclick="go('assistant')"><div class="ic green">💬</div><b data-i="t_assist">Health Assistant</b><span data-i="t_assist_s">Ask anything, 24/7</span></button>
+      <button class="tile" onclick="go('learn')"><div class="ic gold">🎓</div><b data-i="t_learn">Learn</b><span data-i="t_learn_s">Health videos</span></button>
+    </div>
+
+    <div class="section-h"><span data-i="updates">Your updates</span><small>SMS · WhatsApp</small></div>
+    <div class="card">
+      <div class="upd"><div class="badge wa">✓</div><div><div class="t" data-i="u1">Appointment confirmed</div><div class="d" data-i="u1d">Dr. Meera, tomorrow 10:30 AM · sent on WhatsApp</div></div><span class="time">2h</span></div>
+      <div class="upd"><div class="badge sms">✉</div><div><div class="t" data-i="u2">Your BP reading is normal</div><div class="d" data-i="u2d">120/80 · keep taking your medicine</div></div><span class="time">1d</span></div>
+      <div class="upd"><div class="badge wa">💊</div><div><div class="t" data-i="u3">Medicine reminder</div><div class="d" data-i="u3d">Take Metformin after dinner today</div></div><span class="time">1d</span></div>
+    </div>
+  </section>
+
+  <!-- CONSULT -->
+  <section class="screen" id="consult">
+    <h2 class="title" data-i="c_title">Talk to a Doctor</h2>
+    <p class="sub" id="consultHint" data-i="c_sub">Doctors who speak your language, online now.</p>
+    <div class="card" id="docList"></div>
+    <div class="section-h"><span data-i="c_how">How calling works here</span></div>
+    <div class="card" style="font-size:12.5px; color:var(--muted); line-height:1.6">
+      <span data-i="c_explain">On a strong signal you get video. If your network drops, the call automatically becomes a voice call — and if there is no internet at all, the doctor follows up over SMS. You never lose the consult.</span>
+    </div>
+  </section>
+
+  <!-- PREDICT -->
+  <section class="screen" id="predict">
+    <h2 class="title" data-i="p_title">Symptom Check</h2>
+    <p class="sub" data-i="p_sub">Pick what you feel. Our AI gives an early read — not a diagnosis.</p>
+    <div class="card">
+      <div class="chips" id="sympChips"></div>
+      <textarea id="sympText" rows="2" data-ph="p_ph" placeholder="Anything else? e.g. since 3 days, mild fever at night"></textarea>
+      <button class="btn full" id="checkBtn" onclick="runCheck()" data-i="p_btn">Check now</button>
+      <div id="checkResult" class="result"></div>
+      <div class="disclaimer" data-i="p_disc">⚠ This is an early guide only, not a medical diagnosis. For anything serious or worsening, talk to a doctor or visit the nearest centre.</div>
+    </div>
+  </section>
+
+  <!-- ASSISTANT -->
+  <section class="screen" id="assistant">
+    <div class="chat">
+      <h2 class="title" style="margin-bottom:10px" data-i="a_title">Health Assistant</h2>
+      <div class="msgs" id="msgs"></div>
+      <div class="suggest" id="suggest"></div>
+      <div class="composer">
+        <input class="txt" id="chatInput" data-ph="a_ph" placeholder="Type your health question…" onkeydown="if(event.key==='Enter')sendChat()">
+        <button class="send" id="sendBtn" onclick="sendChat()">↑</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- LEARN -->
+  <section class="screen" id="learn">
+    <h2 class="title" data-i="l_title">Learn & Stay Aware</h2>
+    <p class="sub" data-i="l_sub">Short videos in simple language, led by doctors.</p>
+    <div class="card" id="vidList"></div>
+  </section>
+
+  <!-- NAV -->
+  <div class="nav" id="nav">
+    <button class="on" data-s="home" onclick="go('home')"><span class="ni">🏠</span><span data-i="n_home">Home</span></button>
+    <button data-s="consult" onclick="go('consult')"><span class="ni">🩺</span><span data-i="n_consult">Consult</span></button>
+    <button data-s="predict" onclick="go('predict')"><span class="ni">🔬</span><span data-i="n_predict">Check</span></button>
+    <button data-s="assistant" onclick="go('assistant')"><span class="ni">💬</span><span data-i="n_assist">Assistant</span></button>
+    <button data-s="learn" onclick="go('learn')"><span class="ni">🎓</span><span data-i="n_learn">Learn</span></button>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+/* ---------- i18n ---------- */
+const STR = {
+  en:{
+    tagline:"Health, wherever you are", net_good:"Good signal", net_weak:"Weak signal", net_off:"No internet",
+    greet:"Namaste 🙏", greet_sub:"How can we help your health today?",
+    sos:"Emergency Help", sos_sub:"Connect to nearest doctor or ambulance now", sos_toast:"Connecting you to emergency care…",
+    t_consult:"Talk to Doctor", t_consult_s:"Video or voice call", t_predict:"Check Symptoms", t_predict_s:"AI early check",
+    t_assist:"Health Assistant", t_assist_s:"Ask anything, 24/7", t_learn:"Learn", t_learn_s:"Health videos",
+    updates:"Your updates", u1:"Appointment confirmed", u1d:"Dr. Meera, tomorrow 10:30 AM · sent on WhatsApp",
+    u2:"Your BP reading is normal", u2d:"120/80 · keep taking your medicine", u3:"Medicine reminder", u3d:"Take Metformin after dinner today",
+    c_title:"Talk to a Doctor", c_sub:"Doctors who speak your language, online now.", c_how:"How calling works here",
+    c_explain:"On a strong signal you get video. If your network drops, the call automatically becomes a voice call — and if there is no internet at all, the doctor follows up over SMS. You never lose the consult.",
+    p_title:"Symptom Check", p_sub:"Pick what you feel. Our AI gives an early read — not a diagnosis.",
+    p_btn:"Check now", p_ph:"Anything else? e.g. since 3 days, mild fever at night",
+    p_disc:"⚠ This is an early guide only, not a medical diagnosis. For anything serious or worsening, talk to a doctor or visit the nearest centre.",
+    a_title:"Health Assistant", a_ph:"Type your health question…",
+    a_welcome:"Namaste 🙏 I am your health assistant. Ask me about symptoms, medicines, diet, or what to do next. I am here 24/7.",
+    l_title:"Learn & Stay Aware", l_sub:"Short videos in simple language, led by doctors.",
+    n_home:"Home", n_consult:"Consult", n_predict:"Check", n_assist:"Assistant", n_learn:"Learn",
+    video:"Video call", voice:"Voice call", offline_call:"Request SMS callback",
+    mode_video:"Video ready", mode_voice:"Voice only", mode_sms:"SMS mode",
+    book:"calling now…", picksym:"Pick at least one symptom or describe how you feel.",
+  },
+  hi:{
+    tagline:"स्वास्थ्य, जहाँ भी आप हों", net_good:"अच्छा सिग्नल", net_weak:"कमज़ोर सिग्नल", net_off:"इंटरनेट नहीं",
+    greet:"नमस्ते 🙏", greet_sub:"आज हम आपकी सेहत में कैसे मदद करें?",
+    sos:"आपातकालीन मदद", sos_sub:"नज़दीकी डॉक्टर या एम्बुलेंस से अभी जुड़ें", sos_toast:"आपको आपातकालीन सेवा से जोड़ा जा रहा है…",
+    t_consult:"डॉक्टर से बात करें", t_consult_s:"वीडियो या वॉइस कॉल", t_predict:"लक्षण जाँचें", t_predict_s:"AI प्रारंभिक जाँच",
+    t_assist:"स्वास्थ्य सहायक", t_assist_s:"कुछ भी पूछें, 24/7", t_learn:"सीखें", t_learn_s:"स्वास्थ्य वीडियो",
+    updates:"आपके अपडेट", u1:"अपॉइंटमेंट तय हुआ", u1d:"डॉ. मीरा, कल सुबह 10:30 · WhatsApp पर भेजा गया",
+    u2:"आपका BP सामान्य है", u2d:"120/80 · दवा लेते रहें", u3:"दवा याद दिलाना", u3d:"आज रात खाने के बाद Metformin लें",
+    c_title:"डॉक्टर से बात करें", c_sub:"आपकी भाषा बोलने वाले डॉक्टर, अभी ऑनलाइन।", c_how:"यहाँ कॉल कैसे चलती है",
+    c_explain:"अच्छे सिग्नल पर वीडियो मिलता है। नेटवर्क कमज़ोर होने पर कॉल अपने-आप वॉइस कॉल बन जाती है — और इंटरनेट न हो तो डॉक्टर SMS से संपर्क करते हैं। आपकी सलाह कभी नहीं रुकती।",
+    p_title:"लक्षण जाँच", p_sub:"जो महसूस हो रहा है चुनें। AI शुरुआती राय देता है — निदान नहीं।",
+    p_btn:"अभी जाँचें", p_ph:"और कुछ? जैसे — 3 दिन से, रात में हल्का बुखार",
+    p_disc:"⚠ यह केवल शुरुआती मार्गदर्शन है, चिकित्सा निदान नहीं। गंभीर या बढ़ती समस्या में डॉक्टर से बात करें या नज़दीकी केंद्र जाएँ।",
+    a_title:"स्वास्थ्य सहायक", a_ph:"अपना स्वास्थ्य प्रश्न लिखें…",
+    a_welcome:"नमस्ते 🙏 मैं आपका स्वास्थ्य सहायक हूँ। लक्षण, दवा, खान-पान या आगे क्या करें — कुछ भी पूछें। मैं 24/7 यहाँ हूँ।",
+    l_title:"सीखें और जागरूक रहें", l_sub:"सरल भाषा में छोटे वीडियो, डॉक्टरों द्वारा।",
+    n_home:"होम", n_consult:"सलाह", n_predict:"जाँच", n_assist:"सहायक", n_learn:"सीखें",
+    video:"वीडियो कॉल", voice:"वॉइस कॉल", offline_call:"SMS कॉलबैक माँगें",
+    mode_video:"वीडियो तैयार", mode_voice:"केवल वॉइस", mode_sms:"SMS मोड",
+    book:"कॉल हो रही है…", picksym:"कम से कम एक लक्षण चुनें या बताएँ कि कैसा लग रहा है।",
+  }
+};
+let LANG='en';
+const t=k=>STR[LANG][k]||k;
+function applyLang(){
+  document.querySelectorAll('[data-i]').forEach(el=>{const k=el.getAttribute('data-i'); if(STR[LANG][k]!=null) el.textContent=STR[LANG][k];});
+  document.querySelectorAll('[data-ph]').forEach(el=>{const k=el.getAttribute('data-ph'); if(STR[LANG][k]!=null) el.placeholder=STR[LANG][k];});
+  document.getElementById('langBtn').textContent = LANG==='en'?'हिंदी':'English';
+  renderDocs(); renderNet(); renderVids(); renderSuggest();
+  document.documentElement.lang=LANG;
+}
+function toggleLang(){ LANG=LANG==='en'?'hi':'en'; applyLang(); }
+
+/* ---------- nav ---------- */
+function go(s){
+  document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('active',x.id===s));
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));
+}
+
+/* ---------- connectivity signature ---------- */
+let net=0; const NETS=['good','weak','off'];
+function cycleNet(){ net=(net+1)%3; renderNet(); }
+function renderNet(){
+  const lvl=NETS[net], c=document.getElementById('conn');
+  c.className='conn '+lvl;
+  document.getElementById('connText').textContent = t('net_'+lvl);
+  const mode = lvl==='good'?'mode_video':lvl==='weak'?'mode_voice':'mode_sms';
+  document.getElementById('connMode').textContent = t(mode);
+  renderDocs();
+}
+
+/* ---------- doctors ---------- */
+const DOCS=[
+  {n:'Dr. Meera Joshi', i:'MJ', sp:{en:'General Physician',hi:'सामान्य चिकित्सक'}, l:{en:'Hindi · Marathi',hi:'हिंदी · मराठी'}},
+  {n:'Dr. Anil Kumar', i:'AK', sp:{en:'Child Health',hi:'बाल स्वास्थ्य'}, l:{en:'Hindi · Bhojpuri',hi:'हिंदी · भोजपुरी'}},
+];
+function renderDocs(){
+  const lvl=NETS[net];
+  document.getElementById('docList').innerHTML = DOCS.map((d,i)=>`
+    <div class="doc" ${i>0?'style="margin-top:16px;padding-top:16px;border-top:1px solid var(--line)"':''}>
+      <div class="av">${d.i}</div>
+      <div class="info"><b>${d.n}</b><span>${d.sp[LANG]}</span><br><span><span class="dot"></span>${d.l[LANG]}</span></div>
+    </div>
+    <div class="call-row">
+      <button class="btn video" ${lvl!=='good'?'disabled':''} onclick="toast(t('book'))">📹 ${t('video')}</button>
+      <button class="btn voice" onclick="toast(t('book'))">📞 ${t('voice')}</button>
+    </div>
+    ${lvl==='weak'?`<div class="hint">⚠ ${LANG==='en'?'Weak signal — video off, use voice call.':'कमज़ोर सिग्नल — वीडियो बंद, वॉइस कॉल करें।'}</div>`:''}
+    ${lvl==='off'?`<div class="hint">⚠ ${LANG==='en'?'No internet — request an SMS callback.':'इंटरनेट नहीं — SMS कॉलबैक माँगें।'}</div>
+      <button class="btn full" style="background:var(--marigold);margin-top:8px" onclick="toast('${LANG==='en'?'Callback requested via SMS':'SMS से कॉलबैक माँगा गया'}')">✉ ${t('offline_call')}</button>`:''}
+  `).join('');
+}
+
+/* ---------- symptom checker ---------- */
+const SYMPTOMS={en:['Fever','Cough','Headache','Body pain','Loose motion','Vomiting','Breathing trouble','Chest pain','Weakness','Rash'],
+                hi:['बुखार','खांसी','सिरदर्द','बदन दर्द','दस्त','उल्टी','साँस की तकलीफ','सीने में दर्द','कमज़ोरी','चकत्ते']};
+let picked=new Set();
+function renderChips(){
+  const arr=SYMPTOMS[LANG];
+  document.getElementById('sympChips').innerHTML=arr.map((s,i)=>
+    `<button class="chip ${picked.has(i)?'on':''}" onclick="toggleChip(${i})">${s}</button>`).join('');
+}
+function toggleChip(i){ picked.has(i)?picked.delete(i):picked.add(i); renderChips(); }
+async function runCheck(){
+  const arr=SYMPTOMS.en; // send english to model for consistency
+  const sel=[...picked].map(i=>arr[i]);
+  const extra=document.getElementById('sympText').value.trim();
+  if(!sel.length && !extra){ toast(t('picksym')); return; }
+  const btn=document.getElementById('checkBtn'); const out=document.getElementById('checkResult');
+  btn.disabled=true; btn.innerHTML='<span class="spin"></span>';
+  out.innerHTML='';
+  const langName = LANG==='hi'?'Hindi':'English';
+  const prompt=`A rural patient reports these symptoms: ${sel.join(', ')||'(none selected)'}. Extra details: "${extra||'none'}".
+Give a brief, calm preliminary triage for a low-literacy rural user. Respond ONLY with JSON, no markdown:
+{"urgency":"low|medium|emergency","concerns":["short possible cause","..."],"advice":["simple step","..."],"seeDoctor":true|false}
+Rules: max 3 concerns, max 4 advice items, each under 12 words, very simple ${langName}. If symptoms suggest emergency (chest pain, severe breathing trouble, etc) set urgency emergency. Never give definitive diagnosis.`;
+  try{
+    const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({model:"claude-sonnet-4-6",max_tokens:1000,messages:[{role:"user",content:prompt}]})});
+    const data=await r.json();
+    let txt=data.content.filter(b=>b.type==='text').map(b=>b.text).join('').replace(/```json|```/g,'').trim();
+    const j=JSON.parse(txt);
+    const uLabel={low:{en:'Low concern',hi:'कम चिंता'},medium:{en:'See a doctor soon',hi:'जल्द डॉक्टर से मिलें'},emergency:{en:'Emergency — act now',hi:'आपातकाल — तुरंत करें'}}[j.urgency];
+    out.innerHTML=`
+      <span class="urg ${j.urgency}">${j.urgency==='emergency'?'🚨':j.urgency==='medium'?'⚠':'✅'} ${uLabel[LANG]}</span>
+      <div style="font-size:13px"><b>${LANG==='en'?'Possible reasons':'संभावित कारण'}:</b><ul>${j.concerns.map(c=>`<li>${c}</li>`).join('')}</ul></div>
+      <div style="font-size:13px;margin-top:8px"><b>${LANG==='en'?'What to do':'क्या करें'}:</b><ul>${j.advice.map(a=>`<li>${a}</li>`).join('')}</ul></div>
+      ${j.seeDoctor?`<button class="btn full" style="margin-top:12px" onclick="go('consult')">🩺 ${LANG==='en'?'Talk to a doctor':'डॉक्टर से बात करें'}</button>`:''}`;
+  }catch(e){
+    out.innerHTML=`<div class="disclaimer">${LANG==='en'?'Could not check right now. Please try again, or talk to a doctor.':'अभी जाँच नहीं हो सकी। फिर कोशिश करें, या डॉक्टर से बात करें।'}</div>`;
+  }
+  btn.disabled=false; btn.textContent=t('p_btn');
+}
+
+/* ---------- assistant chat ---------- */
+let history=[];
+function pushBub(role,text){
+  const m=document.getElementById('msgs');
+  const d=document.createElement('div'); d.className='bub '+(role==='user'?'me':'ai'); d.textContent=text; m.appendChild(d);
+  m.scrollTop=m.scrollHeight; return d;
+}
+function renderSuggest(){
+  const S = LANG==='en'
+    ? ['What to do for fever at home?','Foods for a healthy pregnancy','When is a cough serious?']
+    : ['घर पर बुखार में क्या करें?','गर्भावस्था के लिए पौष्टिक भोजन','खांसी कब गंभीर होती है?'];
+  document.getElementById('suggest').innerHTML=S.map(s=>`<button onclick="askPreset('${s.replace(/'/g,"\\'")}')">${s}</button>`).join('');
+}
+function askPreset(s){ document.getElementById('chatInput').value=s; sendChat(); }
+async function sendChat(){
+  const inp=document.getElementById('chatInput'); const q=inp.value.trim(); if(!q) return;
+  inp.value=''; document.getElementById('suggest').innerHTML='';
+  pushBub('user',q); history.push({role:'user',content:q});
+  const btn=document.getElementById('sendBtn'); btn.disabled=true;
+  const wait=pushBub('ai',''); wait.innerHTML='<span class="typing"><i></i><i></i><i></i></span>';
+  const langName=LANG==='hi'?'Hindi':'English';
+  const sys=`You are a warm, careful health assistant for rural Indian users with limited medical knowledge. Reply in simple ${langName}, short (2-4 sentences), practical. Suggest home care when safe, and clearly tell them to see a doctor or go to the nearest health centre for anything serious, worsening, or for emergencies (chest pain, severe breathing trouble, heavy bleeding, etc). Never give a firm diagnosis or prescribe specific medicine doses.`;
+  try{
+    const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({model:"claude-sonnet-4-6",max_tokens:1000,system:sys,messages:history})});
+    const data=await r.json();
+    const txt=data.content.filter(b=>b.type==='text').map(b=>b.text).join('').trim();
+    wait.textContent=txt; history.push({role:'assistant',content:txt});
+  }catch(e){
+    wait.textContent = LANG==='en'?'Sorry, I could not connect. Please try again.':'क्षमा करें, जुड़ नहीं सका। फिर कोशिश करें।';
+  }
+  document.getElementById('msgs').scrollTop=1e9; btn.disabled=false;
+}
+
+/* ---------- learn ---------- */
+const VIDS=[
+  {c:'#0E7C66', e:'🤰', en:['Healthy pregnancy care','6 videos · 4–6 min each'], hi:['स्वस्थ गर्भावस्था देखभाल','6 वीडियो · 4–6 मिनट']},
+  {c:'#E8A23D', e:'🩸', en:['Living with diabetes','Diet, sugar checks, foot care'], hi:['मधुमेह के साथ जीवन','आहार, शुगर जाँच, पैरों की देखभाल']},
+  {c:'#3b6fc2', e:'🧼', en:['Clean water & hygiene','Prevent common infections'], hi:['स्वच्छ पानी और सफाई','आम संक्रमण से बचाव']},
+  {c:'#C23B3B', e:'⛑', en:['First aid basics','Burns, cuts, snake bite'], hi:['प्राथमिक उपचार','जलना, कटना, साँप काटना']},
+  {c:'#1faa52', e:'💉', en:['Child vaccination guide','What, when, and why'], hi:['बच्चों का टीकाकरण','क्या, कब और क्यों']},
+];
+function renderVids(){
+  document.getElementById('vidList').innerHTML=VIDS.map((v,i)=>`
+    <div class="vid" ${i>0?'style="margin-top:16px;padding-top:16px;border-top:1px solid var(--line)"':''} onclick="toast('${(LANG==='en'?'Playing: ':'चल रहा है: ')+v[LANG][0]}')">
+      <div class="thumb" style="background:${v.c}">${v.e}<span class="play">▶</span></div>
+      <div><b>${v[LANG][0]}</b><span>${v[LANG][1]}</span></div>
+    </div>`).join('');
+}
+
+/* ---------- toast ---------- */
+let tm; function toast(msg){const e=document.getElementById('toast'); e.textContent=msg; e.classList.add('show'); clearTimeout(tm); tm=setTimeout(()=>e.classList.remove('show'),2200);}
+
+/* ---------- init ---------- */
+renderChips();
+pushBub('ai', t('a_welcome')); history.push({role:'assistant',content:t('a_welcome')});
+applyLang();
+</script>
